@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Şehir Kütüphanesi - Kitap Künyesi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">📚 Şehir Kütüphanesi</div>
+    <nav>
+      <a href="index.html">Katalog</a>
+      <a href="form.html">Ödünç Al</a>
+      <a href="kayitlar.html">Ödünç Tablosu</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <a href="index.html" class="back-link">← Kataloğa Dön</a>
+
+    <div class="detail-card" id="detayAlani">
+      <!-- Veriler JS ile buraya basılacak -->
+    </div>
+  </main>
+
+  <script src="db.js"></script>
+  <script>
+    // URL'den ID parametresini yakala: detay.html?id=2
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id') || 1; // Parametre yoksa 1. kitabı göster
+    const kitap = kitapGetirById(id);
+    const alan = document.getElementById("detayAlani");
+
+    if (kitap) {
+      alan.innerHTML = `
+        <div class="detail-cover">
+          <span>📖</span>
+        </div>
+
+        <div class="detail-content">
+          <div class="detail-header">
+            <span class="badge">${kitap.tur}</span>
+            <h1>${kitap.baslik}</h1>
+            <p class="detail-author">Yazar: <strong>${kitap.yazar}</strong></p>
+          </div>
+
+          <p class="summary">${kitap.ozet}</p>
+
+          <ul class="meta-list">
+            <li><strong>Yayınevi:</strong> ${kitap.yayinevi}</li>
+            <li><strong>Basım Yılı:</strong> ${kitap.yil}</li>
+            <li><strong>Sayfa Sayısı:</strong> ${kitap.sayfa}</li>
+            <li><strong>ISBN:</strong> ${kitap.isbn}</li>
+            <li><strong>Raf Konumu:</strong> ${kitap.raf}</li>
+            <li><strong>Durum:</strong> 
+              <span class="status ${kitap.durum}">
+                ${kitap.durum === 'available' ? 'Rafta Mevcut' : 'Ödünç Verildi'}
+              </span>
+            </li>
+          </ul>
+
+          <div class="detail-actions">
+            ${kitap.durum === 'available' 
+              ? `<a href="form.html?kitapId=${kitap.id}" class="btn">Bu Kitabı Ödünç Al</a>`
+              : `<button class="btn btn-secondary" disabled style="cursor:not-allowed;">Şu An Başkasına Ödünç Verilmiş</button>`
+            }
+          </div>
+        </div>
+      `;
+    } else {
+      alan.innerHTML = "<p>Kitap bulunamadı.</p>";
+    }
+  </script>
+</body>
+</html>

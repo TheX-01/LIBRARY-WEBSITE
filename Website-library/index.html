@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Şehir Kütüphanesi - Katalog</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Üst Menü -->
+  <header class="navbar">
+    <div class="logo">📚Kütüphane</div>
+    <nav>
+      <a href="index.html" class="active">Katalog</a>
+      <a href="form.html">Ödünç Al</a>
+      <a href="kayitlar.html">Ödünç Tablosu</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Kitap Kataloğu</h1>
+      <p>Kütüphanemizde bulunan 50 seçkin eseri inceleyebilir, künyelerini görüntüleyip ödünç alabilirsiniz.</p>
+    </section>
+
+    <!-- 50 Kitap Dinamik Olarak Buraya Gelecek -->
+    <div class="book-grid" id="katalogGrid"></div>
+  </main>
+
+  <script src="db.js"></script>
+  <script>
+    const grid = document.getElementById("katalogGrid");
+    const kitaplar = kitaplariGetir();
+
+    grid.innerHTML = kitaplar.map(k => `
+      <article class="book-card">
+        <div class="book-cover">📖</div>
+        <div class="book-info">
+          <span class="badge">${k.tur}</span>
+          <h3>${k.baslik}</h3>
+          <p class="author">${k.yazar}</p>
+          <p class="status ${k.durum}">
+            ${k.durum === 'available' ? 'Rafta Mevcut' : 'Ödünç Verildi'}
+          </p>
+          <a href="detay.html?id=${k.id}" class="btn">İncele</a>
+        </div>
+      </article>
+    `).join('');
+  </script>
+</body>
+</html>

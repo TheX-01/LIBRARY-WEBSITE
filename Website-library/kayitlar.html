@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Şehir Kütüphanesi - Ödünç Kayıtları</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">📚 Şehir Kütüphanesi</div>
+    <nav>
+      <a href="index.html">Katalog</a>
+      <a href="form.html">Ödünç Al</a>
+      <a href="kayitlar.html" class="active">Ödünç Tablosu</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="table-card">
+      <div class="table-header">
+        <div>
+          <h1>Ödünç Takip Tablosu</h1>
+          <p>Kütüphaneden ödünç alınan güncel kayıtlar ve iade durumları.</p>
+        </div>
+        <a href="form.html" class="btn">+ Yeni Ödünç Al</a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>İşlem ID</th>
+              <th>Üye Adı</th>
+              <th>Kitap Adı</th>
+              <th>Veriliş Tarihi</th>
+              <th>Son Teslim Tarihi</th>
+              <th>Süre</th>
+              <th>Durum</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="tabloGovdesi">
+            <!-- Kayıtlar JS ile buraya yüklenecek -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="db.js"></script>
+  <script>
+    function tabloyuCiz() {
+      const kayitlar = oduncleriGetir();
+      const tbody = document.getElementById("tabloGovdesi");
+
+      if (!kayitlar || kayitlar.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 2rem; color: #64748b;">Henüz aktif ödünç kaydı bulunmamaktadır.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = kayitlar.map(k => {
+        // Eski kayıtlar için teslim tarihi yoksa tire koy
+        const sonTeslim = k.teslimTarihi ? k.teslimTarihi : (k.verilisTarihi || '-');
+        const verilis = k.verilisTarihi || '-';
+        const sureText = k.sure || '-';
+
+        return `
+          <tr>
+            <td><strong>${k.id}</strong></td>
+            <td>${k.uye || 'İsimsiz'}</td>
+            <td>${k.kitapAdi || 'Bilinmeyen Kitap'}</td>
+            <td>${verilis}</td>
+            <td>${sonTeslim}</td>
+            <td>${sureText}</td>
+            <td><span class="badge-status pending">Teslim Bekleniyor</span></td>
+            <td>
+              <button type="button" class="btn-return" data-id="${k.id}">Teslim Et</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Buton tıklama olaylarını güvenli şekilde bağla
+      document.querySelectorAll('.btn-return').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const islemId = this.getAttribute('data-id');
+          if (confirm("Bu kitap teslim alındı olarak işaretlensin ve rafa geri dönsün mü?")) {
+            kitabiIadeEt(islemId);
+            tabloyuCiz();
+          }
+        });
+      });
+    }
+
+    // Sayfa açıldığında tabloyu bas
+    tabloyuCiz();
+  </script>
+</body>
+</html>
