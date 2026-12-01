@@ -9,7 +9,29 @@
 <body>
 
   <header class="navbar">
-    <div class="logo">📚 Şehir Kütüphanesi</div>
+    <a href="index.html" class="logo">📚 Şehir Kütüphanesi</a>
+
+    <div class="nav-search" id="aramaKutusu">
+      <div class="search-input-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input
+          type="text"
+          id="genelAramaInput"
+          class="search-input"
+          placeholder="Kitap, yazar veya tür ara..."
+          autocomplete="off"
+          aria-label="Kitap, yazar veya tür ara"
+        >
+        <button type="button" id="aramaTemizleBtn" class="search-clear-btn" title="Aramayı temizle" aria-label="Aramayı temizle" style="display: none;">✕</button>
+      </div>
+      <div class="search-dropdown" id="aramaSonuclari" role="listbox" aria-label="Arama sonuçları"></div>
+    </div>
+
     <nav>
       <a href="index.html">Katalog</a>
       <a href="form.html">Ödünç Al</a>
@@ -36,7 +58,8 @@
     if (kitap) {
       alan.innerHTML = `
         <div class="detail-cover">
-          <span>📖</span>
+          <img src="${kitap.resim}" alt="${kitap.baslik} - ${kitap.yazar}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="cover-fallback" style="display:none;">📖</span>
         </div>
 
         <div class="detail-content">
