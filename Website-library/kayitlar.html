@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Şehir Kütüphanesi - Ödünç Kayıtları</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -77,16 +78,15 @@
       const kayitlar = oduncleriGetir();
       const tbody = document.getElementById("tabloGovdesi");
 
-      if (!kayitlar || kayitlar.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 2rem; color: #64748b;">Henüz aktif ödünç kaydı bulunmamaktadır.</td></tr>';
+      if (kayitlar.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-row">Henüz ödünç kaydı bulunmamaktadır.</td></tr>';
         return;
       }
 
+      const bugun = new Date();
+      bugun.setHours(0, 0, 0, 0);
+
       tbody.innerHTML = kayitlar.map(k => {
-        // Eski kayıtlar için teslim tarihi yoksa tire koy
-        const sonTeslim = k.teslimTarihi ? k.teslimTarihi : (k.verilisTarihi || '-');
-        const verilis = k.verilisTarihi || '-';
-        const sureText = k.sure || '-';
         const kitapDetay = k.kitapId ? kitapGetirById(k.kitapId) : null;
         const kitapHucre = kitapDetay
           ? `<div class="table-book-cell">
@@ -98,15 +98,15 @@
         return `
           <tr>
             <td><strong>${k.id}</strong></td>
-            <td>${k.uye || 'İsimsiz'}</td>
+            <td>${escapeHtml(k.uye)}</td>
             <td>${kitapHucre}</td>
-            <td>${verilis}</td>
-            <td>${sonTeslim}</td>
-            <td>${sureText}</td>
-            <td><span class="badge-status pending">Teslim Bekleniyor</span></td>
-            <td>
-              <button type="button" class="btn-return" data-id="${k.id}">Teslim Et</button>
-            </td>
+            <td>${k.verilisTarihi}</td>
+            <td>${k.teslimTarihi}</td>
+            <td>${k.sure}</td>
+            <td>${k.iadeTarihi ? `<span class="badge-status returned">İade Edildi (${k.iadeTarihi})</span>`
+                : tarihCoz(k.teslimTarihi) < bugun ? '<span class="badge-status overdue">Gecikmiş</span>'
+                : '<span class="badge-status pending">Teslim Bekleniyor</span>'}</td>
+            <td>${k.iadeTarihi ? '-' : `<button type="button" class="btn-return" data-id="${k.id}">Teslim Et</button>`}</td>
           </tr>
         `;
       }).join('');

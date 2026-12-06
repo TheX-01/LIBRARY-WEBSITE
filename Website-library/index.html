@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Şehir Kütüphanesi - Katalog</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -43,13 +44,13 @@
   <main class="container">
     <section class="hero">
       <h1>Kitap Kataloğu</h1>
-      <p>Kütüphanemizde bulunan 50 seçkin eseri inceleyebilir, künyelerini görüntüleyip ödünç alabilirsiniz.</p>
+      <p>Kütüphanemizde bulunan seçkin eserleri inceleyebilir, künyelerini görüntüleyip ödünç alabilirsiniz.</p>
     </section>
 
     <!-- Arama Filtresi Bilgi Çubuğu -->
     <div id="aramaBilgiCubugu" class="catalog-filter-bar" style="display: none;"></div>
 
-    <!-- 50 Kitap Dinamik Olarak Buraya Gelecek -->
+    <!-- Kitaplar db.js'den dinamik olarak buraya gelecek -->
     <div class="book-grid" id="katalogGrid"></div>
   </main>
 
@@ -87,7 +88,7 @@
           <div class="catalog-empty">
             <h3>Aramanızla eşleşen kitap bulunamadı</h3>
             <p>"${escapeHtml(sorgu)}" için katalogda kayıtlı eser bulunmuyor. Farklı bir kitap adı, yazar veya tür deneyebilirsiniz.</p>
-            <button type="button" class="btn" id="bosDurumTemizleBtn" style="border:none; cursor:pointer;">Tüm Kataloğu Göster</button>
+            <button type="button" class="btn" id="bosDurumTemizleBtn">Tüm Kataloğu Göster</button>
           </div>
         `;
         document.getElementById("bosDurumTemizleBtn").addEventListener("click", () => {
