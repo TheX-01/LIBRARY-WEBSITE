@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Şehir Kütüphanesi - Kitap Künyesi</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -51,8 +52,7 @@
   <script>
     // URL'den ID parametresini yakala: detay.html?id=2
     const params = new URLSearchParams(window.location.search);
-    const id = params.get('id') || 1; // Parametre yoksa 1. kitabı göster
-    const kitap = kitapGetirById(id);
+    const kitap = kitapGetirById(params.get('id')); // id yoksa/geçersizse "Kitap bulunamadı" gösterilir
     const alan = document.getElementById("detayAlani");
 
     if (kitap) {
@@ -79,7 +79,7 @@
             <li><strong>Raf Konumu:</strong> ${kitap.raf}</li>
             <li><strong>Durum:</strong> 
               <span class="status ${kitap.durum}">
-                ${kitap.durum === 'available' ? 'Rafta Mevcut' : 'Ödünç Verildi'}
+                ${kitap.durum === 'available' ? 'Rafta Mevcut' : `Ödünç Verildi (Dönüş: ${kitap.teslimTarihi})`}
               </span>
             </li>
           </ul>
@@ -87,7 +87,7 @@
           <div class="detail-actions">
             ${kitap.durum === 'available' 
               ? `<a href="form.html?kitapId=${kitap.id}" class="btn">Bu Kitabı Ödünç Al</a>`
-              : `<button class="btn btn-secondary" disabled style="cursor:not-allowed;">Şu An Başkasına Ödünç Verilmiş</button>`
+              : `<button class="btn btn-secondary" disabled>Şu An Başkasına Ödünç Verilmiş</button>`
             }
           </div>
         </div>

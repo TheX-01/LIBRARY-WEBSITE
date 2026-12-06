@@ -4,101 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Şehir Kütüphanesi - Ödünç Formu</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
   <link rel="stylesheet" href="style.css">
-  <style>
-    /* Özel Takvim Stilleri */
-    .custom-calendar {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 1.2rem;
-      max-width: 480px;
-      margin-top: 0.5rem;
-      user-select: none;
-    }
-    .cal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-    }
-    .cal-header h3 {
-      font-size: 1.1rem;
-      color: #0f172a;
-      text-transform: capitalize;
-    }
-    .cal-header button {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 0.25rem 0.6rem;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    .cal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      text-align: center;
-      font-weight: 700;
-      font-size: 0.85rem;
-      color: #475569;
-      padding-bottom: 0.5rem;
-      border-bottom: 2px solid #334155;
-    }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 3px;
-      margin-top: 0.5rem;
-    }
-    .cal-day {
-      aspect-ratio: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      font-weight: 600;
-      border-radius: 4px;
-      cursor: pointer;
-      color: #1e293b;
-      transition: background-color 0.15s;
-    }
-    .cal-day:hover:not(.disabled):not(.empty) {
-      background-color: #fef08a;
-    }
-    .cal-day.empty {
-      cursor: default;
-    }
-    .cal-day.disabled {
-      color: #cbd5e1;
-      cursor: not-allowed;
-    }
-    /* Görseldeki gibi sarı aralık vurgusu */
-    .cal-day.selected-start,
-    .cal-day.selected-end {
-      background-color: #facc15 !important;
-      color: #000 !important;
-      font-weight: bold;
-    }
-    .cal-day.in-range {
-      background-color: #fef08a !important;
-      color: #000;
-      border-radius: 0;
-    }
-    .cal-info {
-      margin-top: 0.8rem;
-      font-size: 0.9rem;
-      color: #0369a1;
-      font-weight: 500;
-      min-height: 1.4rem;
-    }
-    .error-msg {
-      color: #dc2626;
-      font-size: 0.8rem;
-      margin-top: 0.3rem;
-      display: none;
-    }
-  </style>
 </head>
 <body>
 
@@ -137,32 +44,33 @@
     <div class="form-wrapper">
       <div class="form-header">
         <h1>Kitap Ödünç Formu</h1>
-        <p>Bilgilerinizi doldurun ve takvimden ödünç aralığını seçin (Maks. 30 gün).</p>
+        <p>Bilgilerinizi doldurun ve takvimden teslim tarihini seçin. Ödünç bugün başlar (Maks. 30 gün).</p>
       </div>
 
-      <form id="oduncFormu" class="styled-form" novalidate>
+      <form id="oduncFormu" class="styled-form">
         
         <fieldset>
           <legend>Üye Bilgileri</legend>
           <div class="form-row">
             <div class="form-group">
               <label for="adSoyad">Ad Soyad</label>
-              <input type="text" id="adSoyad" placeholder="Örn: Ahmet Yılmaz" required>
-              <span class="error-msg" id="err-adSoyad">Lütfen ad ve soyad giriniz.</span>
+              <input type="text" id="adSoyad" placeholder="Örn: Ahmet Yılmaz">
+              <span class="error-msg" id="err-adSoyad">Lütfen adınızı ve soyadınızı harflerle giriniz.</span>
             </div>
 
             <div class="form-group">
               <label for="tcNo">T.C. Kimlik No</label>
               <!-- Sadece 11 haneli sayı kontrolü -->
-              <input type="text" id="tcNo" maxlength="11" placeholder="11 haneli sayı girin" required>
+              <input type="text" id="tcNo" maxlength="11" placeholder="11 haneli sayı girin">
               <span class="error-msg" id="err-tcNo">T.C. Kimlik numarası tam 11 haneli bir sayı olmalıdır.</span>
+              <span class="error-msg" id="err-limit">Bu T.C. numarasıyla en fazla 3 kitap ödünç alınabilir. Lütfen önce bir kitabı iade ediniz.</span>
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
               <label for="telefon">Telefon Numarası</label>
-              <input type="tel" id="telefon" maxlength="11" placeholder="05XXXXXXXXX" required>
+              <input type="tel" id="telefon" maxlength="11" placeholder="05XXXXXXXXX">
               <span class="error-msg" id="err-telefon">Telefon 05 ile başlamalı ve 11 hane olmalıdır.</span>
             </div>
           </div>
@@ -173,13 +81,16 @@
           <div class="form-row">
             <div class="form-group">
               <label for="kitapSecim">Ödünç Alınacak Kitap</label>
-              <select id="kitapSecim" required></select>
+              <select id="kitapSecim">
+                <option value="">Kitap seçin…</option>
+              </select>
+              <span class="error-msg" id="err-kitap">Lütfen rafta mevcut bir kitap seçiniz.</span>
               <div id="seciliKitapOnizleme" class="selected-book-preview"></div>
             </div>
           </div>
 
           <div class="form-group">
-            <label>Tarih Aralığı Seçiniz (1. Tık: Başlangıç, 2. Tık: Teslim Tarihi)</label>
+            <label>Teslim Tarihini Seçiniz</label>
             
             <!-- Özel Takvim Bileşeni -->
             <div class="custom-calendar">
@@ -192,14 +103,14 @@
                 <span>PT</span><span>SA</span><span>ÇA</span><span>PE</span><span>CU</span><span>CT</span><span>PZ</span>
               </div>
               <div class="cal-grid" id="calGrid"></div>
-              <div class="cal-info" id="calSelectedInfo">Lütfen takvimden başlangıç tarihini seçin.</div>
+              <div class="cal-info" id="calSelectedInfo">Lütfen takvimden teslim tarihini seçin.</div>
             </div>
-            <span class="error-msg" id="err-tarih">Lütfen teslim alma ve iade tarihlerini seçiniz.</span>
+            <span class="error-msg" id="err-tarih">Lütfen teslim tarihini seçiniz.</span>
           </div>
         </fieldset>
 
         <div class="form-actions">
-          <button type="reset" class="btn btn-secondary" onclick="secimiSifirla()">Temizle</button>
+          <button type="reset" class="btn btn-secondary">Temizle</button>
           <button type="submit" class="btn">Ödünç Kaydını Tamamla</button>
         </div>
       </form>
@@ -220,7 +131,11 @@
       opt.value = k.id;
       opt.textContent = `${k.baslik} - ${k.yazar} (${k.durum === 'available' ? 'Mevcut' : 'Dolu'})`;
       if (k.durum !== 'available') opt.disabled = true;
-      if (seciliId && k.id == seciliId) opt.selected = true;
+      if (k.id == seciliId) {
+        // Linkle gelinen kitap rafta ise seçili gelsin (Temizle'de de korunur), ödünçteyse uyarı göster
+        if (k.durum === 'available') opt.defaultSelected = true;
+        else document.getElementById("err-kitap").style.display = "block";
+      }
       select.appendChild(opt);
     });
 
@@ -245,10 +160,15 @@
     select.addEventListener("change", guncelleKitapOnizleme);
     guncelleKitapOnizleme();
 
-    // 2. Takvim Mantığı
-    let curDate = new Date();
-    let startDate = null;
+    // 2. Takvim Mantığı (Ödünç her zaman bugün başlar, kullanıcı sadece teslim tarihini seçer)
+    const GUN = 1000 * 60 * 60 * 24;
+    const startDate = new Date();
+    startDate.setHours(0, 0, 0, 0);
+    const sonGun = new Date(startDate);
+    sonGun.setDate(sonGun.getDate() + 29); // Seçilebilecek en son teslim günü
     let endDate = null;
+    let curDate = new Date();
+    curDate.setDate(1); // Ay değiştirirken 29-31. günlerde ay atlamasını önler
 
     const ayIsimleri = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 
@@ -256,6 +176,9 @@
       const yil = curDate.getFullYear();
       const ay = curDate.getMonth();
       document.getElementById("calMonthTitle").textContent = `${ayIsimleri[ay]} ${yil}`;
+      // Seçilebilir günü olmayan aylara gidilmesin
+      document.getElementById("prevMonthBtn").disabled = new Date(yil, ay, 0) < startDate;
+      document.getElementById("nextMonthBtn").disabled = new Date(yil, ay + 1, 1) > sonGun;
 
       const grid = document.getElementById("calGrid");
       grid.innerHTML = "";
@@ -265,8 +188,6 @@
       firstDayIndex = (firstDayIndex === 0) ? 6 : firstDayIndex - 1; // Pazartesi 0 olacak şekilde ayarlandı
 
       const daysInMonth = new Date(yil, ay + 1, 0).getDate();
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
 
       // Boş kutular
       for (let i = 0; i < firstDayIndex; i++) {
@@ -278,30 +199,21 @@
       // Günler
       for (let d = 1; d <= daysInMonth; d++) {
         const thisDate = new Date(yil, ay, d);
-        thisDate.setHours(0, 0, 0, 0);
 
         const dayDiv = document.createElement("div");
         dayDiv.className = "cal-day";
         dayDiv.textContent = d;
 
-        // Geçmiş günler pasif
-        if (thisDate < today) {
+        // Geçmiş günler ve bugünle birlikte 30 günü aşan günler pasif
+        if (thisDate < startDate || thisDate > sonGun) {
           dayDiv.classList.add("disabled");
         } else {
-          // Eğer başlangıç tarihi seçildiyse ve bu gün 30 günden fazla sonraysa pasif yap
-          if (startDate && !endDate) {
-            const diffDays = Math.round((thisDate - startDate) / (1000 * 60 * 60 * 24));
-            if (diffDays < 0 || diffDays > 30) {
-              dayDiv.classList.add("disabled");
-            }
-          }
-
           // Seçim stilleri
-          if (startDate && thisDate.getTime() === startDate.getTime()) {
+          if (thisDate.getTime() === startDate.getTime()) {
             dayDiv.classList.add("selected-start");
           } else if (endDate && thisDate.getTime() === endDate.getTime()) {
             dayDiv.classList.add("selected-end");
-          } else if (startDate && endDate && thisDate > startDate && thisDate < endDate) {
+          } else if (endDate && thisDate < endDate) {
             dayDiv.classList.add("in-range");
           }
 
@@ -313,42 +225,20 @@
     }
 
     function gunTiklandi(secilen) {
-      if (!startDate || (startDate && endDate)) {
-        // Yeni seçim başlangıcı
-        startDate = secilen;
-        endDate = null;
-        document.getElementById("calSelectedInfo").textContent = `Başlangıç: ${formatTarih(startDate)} - Lütfen teslim gününü seçin (Maks. 30 gün).`;
-      } else if (startDate && !endDate) {
-        // Teslim günü seçimi
-        if (secilen < startDate) {
-          startDate = secilen;
-          endDate = null;
-          document.getElementById("calSelectedInfo").textContent = `Başlangıç: ${formatTarih(startDate)} - Lütfen teslim gününü seçin.`;
-        } else {
-          const diffDays = Math.round((secilen - startDate) / (1000 * 60 * 60 * 24));
-          if (diffDays > 30) {
-            alert("Ödünç alma süresi en fazla 30 gün olabilir!");
-            return;
-          }
-          endDate = secilen;
-          const toplamGun = diffDays === 0 ? 1 : diffDays;
-          document.getElementById("calSelectedInfo").textContent = `Seçilen Aralık: ${formatTarih(startDate)} - ${formatTarih(endDate)} (${toplamGun} Gün)`;
-        }
-      }
+      endDate = secilen;
+      const toplamGun = Math.round((endDate - startDate) / GUN) + 1;
+      document.getElementById("calSelectedInfo").textContent = `Seçilen Aralık: ${formatTarih(startDate)} - ${formatTarih(endDate)} (${toplamGun} Gün)`;
       cizTakvim();
     }
 
-    function formatTarih(d) {
-      return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth()+1).padStart(2, '0')}.${d.getFullYear()}`;
-    }
-
-    function secimiSifirla() {
-      startDate = null;
+    // Temizle: tarih seçimini ve hata mesajlarını sıfırla
+    document.getElementById("oduncFormu").addEventListener("reset", () => {
       endDate = null;
-      document.getElementById("calSelectedInfo").textContent = "Lütfen takvimden başlangıç tarihini seçin.";
+      document.getElementById("calSelectedInfo").textContent = "Lütfen takvimden teslim tarihini seçin.";
+      document.querySelectorAll(".error-msg").forEach(e => e.style.display = "none");
       cizTakvim();
-      setTimeout(guncelleKitapOnizleme, 0);
-    }
+      setTimeout(guncelleKitapOnizleme, 0); // Form sıfırlandıktan sonra önizlemeyi güncelle
+    });
 
     document.getElementById("prevMonthBtn").addEventListener("click", () => {
       curDate.setMonth(curDate.getMonth() - 1);
@@ -367,61 +257,37 @@
       e.preventDefault();
       let formGecerli = true;
 
-      // Ad Soyad kontrolü
+      // Hatalı alanın mesajını gösterir, doğru alanınkini gizler
+      function kontrol(hataId, gecerli) {
+        document.getElementById(hataId).style.display = gecerli ? "none" : "block";
+        if (!gecerli) formGecerli = false;
+      }
+
       const ad = document.getElementById("adSoyad").value.trim();
-      const errAd = document.getElementById("err-adSoyad");
-      if (ad.length < 2) {
-        errAd.style.display = "block";
-        formGecerli = false;
-      } else {
-        errAd.style.display = "none";
-      }
-
-      // T.C. Kontrolü (SADECE 11 haneli sayı olması yeterli)
       const tc = document.getElementById("tcNo").value.trim();
-      const errTc = document.getElementById("err-tcNo");
-      if (!/^[0-9]{11}$/.test(tc)) {
-        errTc.style.display = "block";
-        formGecerli = false;
-      } else {
-        errTc.style.display = "none";
-      }
-
-      // Telefon Kontrolü (05 ile başlayan 11 hane)
       const tel = document.getElementById("telefon").value.trim();
-      const errTel = document.getElementById("err-telefon");
-      if (!/^05[0-9]{9}$/.test(tel)) {
-        errTel.style.display = "block";
-        formGecerli = false;
-      } else {
-        errTel.style.display = "none";
-      }
+      const secilenKitap = kitapGetirById(select.value); // Güncel durumu tekrar okunur
 
-      // Takvim Kontrolü (Başlangıç ve Bitiş seçilmiş olmalı)
-      const errTarih = document.getElementById("err-tarih");
-      if (!startDate || !endDate) {
-        errTarih.style.display = "block";
-        formGecerli = false;
-      } else {
-        errTarih.style.display = "none";
-      }
+      kontrol("err-adSoyad", /^\p{L}{2,}(\s+\p{L}{2,})+$/u.test(ad)); // En az iki kelime, sadece harf
+      kontrol("err-tcNo", /^[0-9]{11}$/.test(tc));                     // SADECE 11 haneli sayı olması yeterli
+      kontrol("err-limit", aktifOduncler().filter(o => o.tc === tc).length < 3); // Kişi başı en fazla 3 kitap
+      kontrol("err-telefon", /^05[0-9]{9}$/.test(tel));                // 05 ile başlayan 11 hane
+      kontrol("err-kitap", secilenKitap && secilenKitap.durum === 'available');
+      kontrol("err-tarih", endDate !== null);
 
       if (!formGecerli) return;
 
-      const secilenKitap = kitapGetirById(select.value);
-      const gunSayisi = Math.max(1, Math.round((endDate - startDate) / (1000 * 60 * 60 * 24)));
+      const gunSayisi = Math.round((endDate - startDate) / GUN) + 1;
 
       const yeniKayit = {
-        id: "#" + Math.floor(1000 + Math.random() * 9000),
+        id: "#" + Date.now().toString(36).toUpperCase(), // Zaman damgası: her kayıt için benzersiz
         uye: ad,
-        tc: tc,
-        tel: tel,
+        tc: tc, // Kişi başı kitap sınırı için
         kitapId: secilenKitap.id,
         kitapAdi: secilenKitap.baslik,
         verilisTarihi: formatTarih(startDate),
         teslimTarihi: formatTarih(endDate),
-        sure: gunSayisi + " Gün",
-        durum: "pending"
+        sure: gunSayisi + " Gün"
       };
 
       oduncKaydet(yeniKayit);
